@@ -28,7 +28,8 @@ matplotlib.rcParams["pdf.fonttype"] = 42
 
 from model_core import (BASE, DEVICES, REPRESENTATIVE, I_REF, FULL_COUNT_SEC,
                         device_components, incremental, device_price_jpy,
-                        event_values, breakeven_per_1000, q_required)
+                        event_values, ev_label, breakeven_per_1000,
+                        q_required)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TABLES = ROOT / "tables"
@@ -75,6 +76,10 @@ ONE_WAY = [
      BASE["fx_gbp"] * 1.15, "p"),
     ("Event value, Japan (fee schedule → claims-based ICU charges)", "b",
      B_JP, B_JP_CLAIMS, "b"),
+    # Days averted per averted transfer (added in R2); the other day count is
+    # held at its base value and V is recalculated (Japan, fee schedule).
+    ("ICU days averted per transfer", "icu_days", 1, 5, "days"),
+    ("Ward days averted per transfer", "ward_days", 0, 10, "days"),
 ]
 
 
@@ -89,6 +94,9 @@ def run_one(key, val, kind):
         staff = val
     elif kind == "b":
         b = val
+    elif kind == "days":
+        p[key] = val
+        b = event_values(p)["Japan, fee schedule"]["value"]
     return evaluate(p, b, staff_min=staff)
 
 
@@ -128,7 +136,7 @@ colors = ["#1565C0", "#E65100", "#90CAF9"]
 for i, ev_name in enumerate(fig_ev):
     vals = [breakeven_per_1000(incremental(n), EV[ev_name]["value"])
             for n in DEVICES]
-    lab = ev_name + (" (variant)" if EV[ev_name]["role"] == "variant" else "")
+    lab = ev_label(ev_name, EV[ev_name]["role"])
     ax.bar(x + (i - 1) * bw, vals, bw, label=lab, color=colors[i],
            edgecolor="white", linewidth=0.5)
 ax.set_xticks(x)
@@ -201,7 +209,8 @@ print(f"Figure 5 saved to {FIGURES}")
 
 
 # ══════════════════════════════════════════════════════════════════════
-# Released-time and alarm-burden scenarios (all devices, primary B)
+# Released-time and alarm-burden scenarios (all devices; Japan fee-schedule
+# value and UK event-value sensitivity)
 # ══════════════════════════════════════════════════════════════════════
 SCENARIOS = {
     "Base case (20 s released)": {},
@@ -286,8 +295,12 @@ def corner(favour):
         "life_monitor": 10 if hi else 5,
         "maint_rate": 0.05 if hi else 0.12,
         "fx_gbp": BASE["fx_gbp"] * (0.85 if hi else 1.15),
+        "icu_days": 5 if hi else 1,
+        "ward_days": 10 if hi else 0,
     })
-    b = B_JP_CLAIMS if hi else B_JP
+    ev = event_values(p)
+    b = (ev["Japan, claims-based ICU charges"] if hi
+         else ev["Japan, fee schedule"])["value"]
     inc = incremental(REP, p, staff_min=1 if hi else 8)
     return inc, b
 
@@ -330,7 +343,8 @@ for ax, ev_name in zip(axes, ("Japan, fee schedule", "UK, NHS cost collection"))
     ax.set_ylim(0, 200)
     ax.set_xlabel("Baseline unplanned ICU transfer rate, I\n"
                   "(per 1,000 patient-days)", fontsize=9)
-    ax.set_title(f"{'a' if ax is axes[0] else 'b'}  {ev_name} "
+    ax.set_title(f"{'a' if ax is axes[0] else 'b'}  "
+                 f"{ev_label(ev_name, EV[ev_name]['role'])}\n"
                  f"(V = ¥{b:,.0f})", fontsize=9, loc="left")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)

@@ -3,7 +3,7 @@
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20176682.svg)](https://doi.org/10.5281/zenodo.20176682)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A reproducible, deterministic break-even threshold model comparing manual respiratory rate (RR) counting with five automated monitoring scenarios. For each scenario it calculates the number of unplanned ICU transfers that must be averted for the monitoring cost to be offset, and the fraction of baseline transfers this represents (the required avoidable fraction). Event values from Japan and the UK are used for the primary analyses; Australian and US values, which relate to a different endpoint or cost construct, are reported separately.
+A reproducible, deterministic break-even threshold model comparing manual respiratory rate (RR) counting with five automated monitoring scenarios. For each scenario it calculates the number of unplanned ICU transfers that must be averted for the monitoring cost to be offset, and the fraction of baseline transfers this represents (the required avoidable fraction). The Japanese fee-schedule event value is used for the primary analysis. A UK event value, applied to the same Japanese device and staff costs, is an event-value sensitivity analysis rather than a UK costing. Australian and US values, which relate to a different endpoint or cost construct, are reported separately.
 
 This repository contains all data, analysis code, and documentation accompanying the manuscript submitted to the *Journal of Clinical Monitoring and Computing*.
 

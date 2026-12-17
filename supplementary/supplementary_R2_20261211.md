@@ -40,7 +40,7 @@ All results are calculated with a single cost function (`analysis/model_core.py`
 
 7. **Device useful life (7 years)**: Range: 5–10 years.
 
-8. **Days averted per unplanned ICU transfer (3 ICU days and 5 ward days)**: Used to construct the Japanese and UK event values (S3). These days are assumed to be added to the stay by the transfer; no data source was identified. If some of them replace, rather than add to, ward days, the event value would be smaller.
+8. **Days averted per unplanned ICU transfer (3 ICU days and 5 ward days)**: Used to construct the Japanese event values and the UK event value used in the sensitivity analysis (S3). These days are assumed to be added to the stay by the transfer; no data source was identified. If some of them replace, rather than add to, ward days, the event value would be smaller. Range: 1–5 ICU days and 0–10 ward days, each varied with the other held at its base value (Supplementary Table S3); 0 ward days corresponds to no additional ward stay.
 
 9. **Baseline unplanned ICU transfer rate (illustrative 5 per 1,000 patient-days)**: A rounded value close to two single-centre estimates with the same denominator: 5.6 per 1,000 patient-days on one orthopedic unit before a monitoring intervention (Taenzer et al. [6]) and 5.4 per 1,000 patient-days in a 200-bed Norwegian hospital, including transfers to level 2 ICUs (Torvik et al. [26]). Used only as an illustrative reading point, not as a representative value; results are presented across 1–12 per 1,000 patient-days (main text Fig. 6).
 
@@ -92,12 +92,12 @@ Where V is the event value (the incremental cost assumed to be averted per avert
 | Event-value scenario | Role | Endpoint | Event value (local) | In JPY | Break-even (events/year) | Per 1,000 pt-days | q_required at I = 5 (%) |
 |---------------------|------|----------|--------------------:|-------:|-------------------------:|------------------:|--------------------------:|
 | Japan, fee schedule | primary | Unplanned ICU transfer | ¥482,210 | ¥482,210 | 16.6 | 1.69 | 33.7 |
-| UK, NHS cost collection | primary | Unplanned ICU transfer | £7,368 | ¥1,399,920 | 5.7 | 0.58 | 11.6 |
+| UK, NHS cost collection | event-value sensitivity | Unplanned ICU transfer | £7,368 | ¥1,399,920 | 5.7 | 0.58 | 11.6 |
 | Japan, claims-based ICU charges | variant | Unplanned ICU transfer | ¥777,341 | ¥777,341 | 10.3 | 1.05 | 20.9 |
 | Australia, deterioration episode | separate | MET call, cardiac arrest or unplanned ICU admission within 72 h of admission | A$14,134 | ¥1,413,400 | 5.7 | 0.58 | — |
 | USA, operating margin | separate | Transfer to a higher level of care (intermediate or critical care) | $10,700 | ¥1,605,000 | 5.0 | 0.51 | — |
 
-*q_required is not calculated for the Australian value (composite endpoint broader than unplanned ICU transfer) or the US value (transfer to a higher level of care; operating-margin effect, not a cost).*
+*The UK value is applied to the same Japanese device and staff costs (event-value sensitivity analysis). q_required is not calculated for the Australian value (composite endpoint broader than unplanned ICU transfer) or the US value (transfer to a higher level of care; operating-margin effect, not a cost).*
 
 ### Stress test (all one-way inputs at their extremes simultaneously)
 
@@ -105,10 +105,10 @@ For transparency only, all inputs varied in the one-way sensitivity analysis (Su
 
 | Stress test | Incremental cost (¥/pd) | Event value (¥/event) | Break-even (per 1,000 pt-days) | q_required at I = 5 (%) | Note |
 |-------------|------------------------:|----------------------:|-------------------------------:|--------------------------:|------|
-| All inputs at most favorable values | −308.4 | 777,341 | — | — | Incremental cost ≤ 0; no threshold |
-| All inputs at least favorable values | 2,283.4 | 482,210 | 4.74 | 94.7 | — |
+| All inputs at most favorable values | −308.4 | 1,357,405 | — | — | Incremental cost ≤ 0; no threshold |
+| All inputs at least favorable values | 2,283.4 | 98,900 | 23.09 | 461.8 | — |
 
-*Most favorable: nurse cost ¥4,200/hour, 80 s released per observation, 8 observations/patient-day, occupancy 95%, device price ¥400,000/bed, useful life 10 years, maintenance 5%, staff time 1 min/patient-day, GBP/JPY −15%, claims-based event value. Least favorable: nurse cost ¥4,200/hour, 0 s released, 2 observations/patient-day, occupancy 75%, device price ¥1,000,000/bed, useful life 5 years, maintenance 12%, staff time 8 min/patient-day, GBP/JPY +15%, fee-schedule event value. The nurse cost of ¥4,200/hour is the extreme value in both directions: with 80 s released and 1 min of device-related staff time a higher nurse cost favors the device, whereas with 0 s released and 8 min it disfavors it. Device prices are expressed at the base exchange rate, and the ±15% exchange-rate extreme is applied on top of them (effective ¥340,000 and ¥1,150,000 per bed). Full machine-readable data: `tables/table8_stress_test.csv`.*
+*Most favorable: nurse cost ¥4,200/hour, 80 s released per observation, 8 observations/patient-day, occupancy 95%, device price ¥400,000/bed, useful life 10 years, maintenance 5%, staff time 1 min/patient-day, GBP/JPY −15%, 5 ICU days and 10 ward days averted per transfer, claims-based ICU charge. Least favorable: nurse cost ¥4,200/hour, 0 s released, 2 observations/patient-day, occupancy 75%, device price ¥1,000,000/bed, useful life 5 years, maintenance 12%, staff time 8 min/patient-day, GBP/JPY +15%, 1 ICU day and 0 ward days averted per transfer, fee-schedule ICU fee. The nurse cost of ¥4,200/hour is the extreme value in both directions: with 80 s released and 1 min of device-related staff time a higher nurse cost favors the device, whereas with 0 s released and 8 min it disfavors it. Device prices are expressed at the base exchange rate, and the ±15% exchange-rate extreme is applied on top of them (effective ¥340,000 and ¥1,150,000 per bed). Full machine-readable data: `tables/table8_stress_test.csv`.*
 
 ---
 
@@ -127,12 +127,12 @@ The endpoint of the model is an unplanned transfer from the general ward to an I
 - Event value: 3 × ¥197,277 + 5 × ¥37,102 = **¥777,341**
 - Construct: payments (claims-based charges), including separately billed items on ICU days. This variant lowers the Japanese thresholds by 38%.
 
-### United Kingdom (primary)
+### United Kingdom (event-value sensitivity analysis)
 - Critical care bed-day: £1,881 (2020/21 cost collection data, via Parliament Written Question 165361 [16]); an average across adult, paediatric, and neonatal critical care
 - General and acute bed-day: £345 (2020/21 [16]); average cost of a bed-day excluding treatment costs
 - Event value: 3 × £1,881 + 5 × £345 = **£7,368** (¥1,399,920)
 - Construct: provider cost. The most granular data (HRG-level critical care costs, 2023/24 National Cost Collection) are published as interactive dashboards and were not available as citable tabulated per-day values.
-- In this scenario, only the event value is British; device and staff costs are the Japanese base case.
+- This value is applied to the same Japanese device and staff costs, so the scenario is a sensitivity analysis on the event value, not a UK costing.
 
 ### Australia (reported separately)
 - Incremental cost per episode of clinical deterioration: A$14,134 (Curtis et al. 2021 [17]), after controlling for length of stay and Australian Refined Diagnosis Related Group
@@ -199,13 +199,13 @@ All intermediate outputs are regenerated from source data. No manual data manipu
 This section provides detailed accuracy findings for each device category, supplementing the summary in the main text (Results: Technology Landscape).
 
 ### Radar-based non-contact sensors
-The Vitalthings Guardian M10 was validated against respiratory inductance plethysmography (Nox T3s) in 32 emergency ward patients (1,112 paired measurements). Bland-Altman analysis showed bias of 0.1 breaths/min (stationary) and 0.0 breaths/min (mobile), with 95% LoA of −1.09 to +1.19 and −1.07 to +1.07 breaths/min, respectively [18]. This represents the narrowest LoA among devices evaluated in a hospital setting.
+The Vitalthings Guardian M10 was validated against respiratory inductance plethysmography (Nox T3s) in 32 emergency ward patients (1,112 paired measurements). Bland-Altman analysis showed bias of 0.1 breaths/min (stationary) and 0.0 breaths/min (mobile), with 95% LoA of −1.09 to +1.19 and −1.07 to +1.07 breaths/min, respectively [18].
 
 ### Pulse-oximetry-derived RR
 The Medtronic Nellcor Continuous RR (CNRRS) was validated against clinician-overscored capnography in a multicenter study of 79 subjects (23,243 paired observations). Overall bias was 0.18 breaths/min with 95% LoA of −3.06 to +3.42 (RMSD 1.35 breaths/min). Among 53 hospitalized patients, bias was 0.07 breaths/min with wider LoA of −3.84 to +3.97 [20]. For the Masimo Rad-G (pulse-oximetry plethysmographic RR), peer-reviewed adult-ward accuracy data (Bland-Altman bias, limits of agreement, or sensitivity/specificity) were not identified within the scope of our literature search.
 
 ### Thoracic impedance
-Transthoracic impedance (TTI) showed the poorest agreement across multiple studies. Van Loon et al. reported thoracic impedance pneumography (IPG) bias of −1.9 breaths/min with 98.9% LoA of −13.1 to +9.2 in 20 PACU patients [12]; notably, these are 98.9% LoA (using ±2.63×SD with repeated-measures correction), and 95% LoA would be somewhat narrower. In a recent ED study, telemetry-based impedance showed bias of 0.2 breaths/min but LoA of −6.2 to +6.6 against capnography [13]. In the same study, manual nurse-documented RR showed bias of −0.6 with LoA of −13.5 to +12.3 against capnography, illustrating the magnitude of manual measurement error [13].
+Two studies evaluated transthoracic impedance (TTI) against capnography. Van Loon et al. reported thoracic impedance pneumography (IPG) bias of −1.9 breaths/min with 98.9% LoA of −13.1 to +9.2 in 20 PACU patients [12]; notably, these are 98.9% LoA (using ±2.63×SD with repeated-measures correction), and 95% LoA would be somewhat narrower. In a recent ED study, telemetry-based impedance showed bias of 0.2 breaths/min but LoA of −6.2 to +6.6 against capnography [13]. In the same study, manual nurse-documented RR showed bias of −0.6 with LoA of −13.5 to +12.3 against capnography, illustrating the magnitude of manual measurement error [13].
 
 ### Wearable patches
 For RespiraSense, NICE MIB299 reported mean bias of −0.41 breaths/min versus ECG-derived RR with 95% LoA of −3.9 to +3.1 [10]. Against nurse manual counting, the agreement was wider (mean bias −0.58, LoA −5.5 to +4.3), with 20% of intervals showing differences exceeding 3 breaths/min [10]. The Equivital chest belt has primarily been validated in non-clinical exercise and occupational settings rather than in adult hospital wards; peer-reviewed ward-based accuracy data within the scope of this review were not identified.
@@ -258,7 +258,7 @@ Per-patient-day cost components of the five automated monitoring scenarios relat
 
 ### Supplementary Table S3. One-Way Sensitivity Analysis (Under-Mattress Sensor, Japan)
 
-Effect of varying each input (one at a time) across its range on the incremental cost, the break-even threshold (unplanned ICU transfers averted per 1,000 patient-days), and the required avoidable fraction at the illustrative rate of 5 per 1,000 patient-days. Event value: Japan, fee schedule (¥482,210), except for the event-value row. Full machine-readable data: `tables/table5_sensitivity.csv`.
+Effect of varying each input (one at a time) across its range on the incremental cost, the break-even threshold (unplanned ICU transfers averted per 1,000 patient-days), and the required avoidable fraction at the illustrative rate of 5 per 1,000 patient-days. Event value: Japan, fee schedule (¥482,210), except for the event-value row and the two rows of days averted per transfer, for which the event value was recalculated (¥284,410–¥680,010 for 1–5 ICU days; ¥296,700–¥667,720 for 0–10 ward days). Full machine-readable data: `tables/table5_sensitivity.csv`.
 
 | Input | Base | Low | High | Incremental at low (¥/pd) | Incremental at high (¥/pd) | Break-even at low (per 1,000 pd) | Break-even at high (per 1,000 pd) | q_required at low (%) | q_required at high (%) |
 |-------|-----:|----:|-----:|---:|---:|---:|---:|---:|---:|
@@ -272,6 +272,8 @@ Effect of varying each input (one at a time) across its range on the incremental
 | Device-related staff time incl. alarms (min/pd) | 3 | 1 | 8 | 696.7 | 1,105.0 | 1.44 | 2.29 | 28.9 | 45.8 |
 | GBP/JPY exchange rate (±15%) | 190 | 161.5 | 218.5 | 704.5 | 922.3 | 1.46 | 1.91 | 29.2 | 38.3 |
 | Event value, Japan (fee schedule → claims-based ICU charges) | 482,210 | 482,210 | 777,341 | 813.4 | 813.4 | 1.69 | 1.05 | 33.7 | 20.9 |
+| ICU days averted per transfer | 3 | 1 | 5 | 813.4 | 813.4 | 2.86 | 1.20 | 57.2 | 23.9 |
+| Ward days averted per transfer | 5 | 0 | 10 | 813.4 | 813.4 | 2.74 | 1.22 | 54.8 | 24.4 |
 
 *Base case: incremental cost ¥813.4/patient-day; break-even 1.69 per 1,000 patient-days (16.6 averted transfers/year); q_required 33.7% at 5 per 1,000 patient-days. Ranges correspond to the "Range" column in main-text Table 1. The device-price range is applied to the purchase price per bed (base ¥665,000); the GBP/JPY range applies to the device and sensor costs.*
 
@@ -308,7 +310,7 @@ Break-even thresholds (unplanned ICU transfers averted per 1,000 patient-days) a
 
 ### Supplementary Table S5. Scenario Analyses: Released Nurse Time and Alarm Handling (All Device Scenarios)
 
-Break-even thresholds and required avoidable fractions for all five device scenarios under alternative released-time and alarm-handling assumptions, with the Japanese fee-schedule and UK event values. The final row for each device gives the additional alarm-handling time (min/patient-day, added to the base-case device-related staff time) at which q_required would reach 100% at the illustrative rate of 5 per 1,000 patient-days. Full machine-readable data: `tables/table6_scenario_analysis.csv`.
+Break-even thresholds and required avoidable fractions for all five device scenarios under alternative released-time and alarm-handling assumptions, with the Japanese fee-schedule event value and, as an event-value sensitivity analysis, the UK event value. The final row for each device gives the additional alarm-handling time (min/patient-day, added to the base-case device-related staff time) at which q_required would reach 100% at the illustrative rate of 5 per 1,000 patient-days. Full machine-readable data: `tables/table6_scenario_analysis.csv`.
 
 | Device scenario | Scenario | Incremental cost (¥/pd) | Break-even, Japan (per 1,000 pd) | q_required, Japan (%) | Break-even, UK (per 1,000 pd) | q_required, UK (%) |
 |-----------------|----------|---:|---:|---:|---:|---:|
@@ -353,7 +355,7 @@ Completed checklist per Husereau et al. (BMJ 2022;376:e067975) [11].
 | 3 | Background and objectives | Introduction |
 | 4 | Health economic analysis plan | No health economic analysis plan was registered or published. An internal, unpublished study outline described the model structure, perspective, time horizon, and planned one-way sensitivity analysis; analyses added during revision (released-time, alarm-handling, two-way, and event-value variant analyses) were not pre-specified (Methods: Sensitivity and scenario analyses) |
 | 5 | Study population | Methods: Break-Even Threshold Model (adult general ward; base-case parameters) |
-| 6 | Setting and location | Methods: Break-Even Threshold Model (30-bed ward, Japan base case; Japanese and UK event values, with Australian and US values reported separately) |
+| 6 | Setting and location | Methods: Break-Even Threshold Model (30-bed ward, Japan base case; Japanese event value, UK event value as a sensitivity analysis, Australian and US values reported separately) |
 | 7 | Comparators | Methods: Break-Even Threshold Model, Structure (manual counting vs 5 automated scenarios) |
 | 8 | Perspective | Methods: Break-Even Threshold Model, Perspective and time horizon; Endpoint and event value |
 | 9 | Time horizon | Methods: Break-Even Threshold Model ("1-year time horizon") |

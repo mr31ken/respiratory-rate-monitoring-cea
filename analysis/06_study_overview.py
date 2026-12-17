@@ -176,7 +176,7 @@ draw_arrow(ax, mx + mw/2, par_y, mx + mw/2, par_y - GAP_Y + 0.005)
 # Countries
 ctr_y = par_y - BOX_H - GAP_Y
 draw_box(ax, mx, ctr_y, mw, BOX_H,
-         "Event values: Japan | UK\n(Australia | USA separate)",
+         "Event value: Japan\n(UK: sensitivity; Australia | USA separate)",
          facecolor=COL_MODEL, edgecolor=COL_MODEL,
          fontsize=7.5, fontweight="bold", text_color=WHITE)
 

@@ -9,3 +9,5 @@ General maintenance rate,0.08,0.05,0.12,752.6,894.3,1.56,1.85,31.2,37.1,813.4,1.
 Device-related staff time incl. alarms (min/pd),3.0,1.0,8.0,696.7,1105.0,1.44,2.29,28.9,45.8,813.4,1.69
 GBP/JPY exchange rate (±15%),190.0,161.5,218.5,704.5,922.3,1.46,1.91,29.2,38.3,813.4,1.69
 "Event value, Japan (fee schedule → claims-based ICU charges)",482210.0,482210.0,777341.0,813.4,813.4,1.69,1.05,33.7,20.9,813.4,1.69
+ICU days averted per transfer,3.0,1.0,5.0,813.4,813.4,2.86,1.2,57.2,23.9,813.4,1.69
+Ward days averted per transfer,5.0,0.0,10.0,813.4,813.4,2.74,1.22,54.8,24.4,813.4,1.69
