@@ -50,6 +50,10 @@ BASE = {
     "fx_usd": get_param("FX01"),
     "fx_gbp": get_param("FX02"),
     "fx_aud": get_param("FX04"),
+    # Days averted per averted unplanned ICU transfer (assumption; MODEL09,
+    # MODEL10). Part of p so that the sensitivity analysis can vary them.
+    "icu_days": get_param("MODEL09"),
+    "ward_days": get_param("MODEL10"),
 }
 
 FULL_COUNT_SEC = get_param("MODEL01")            # 60 s count + 20 s documentation
@@ -139,32 +143,36 @@ def incremental(name, p=None, staff_min=None):
 
 # ── Event value V ────────────────────────────────────────────────────
 # Assumption: one averted unplanned ICU transfer averts 3 ICU days and
-# 5 subsequent ward days (MODEL09, MODEL10).
-ICU_DAYS = get_param("MODEL09")
-WARD_DAYS = get_param("MODEL10")
+# 5 subsequent ward days (MODEL09, MODEL10; p["icu_days"], p["ward_days"]).
+ICU_DAYS = BASE["icu_days"]
+WARD_DAYS = BASE["ward_days"]
 
 
 def event_values(p=None):
     """Event-value scenarios (JPY per event).
 
-    role: primary / variant (endpoint = unplanned ICU transfer; q_required
-    is reported) or separate (different endpoint or construct; break-even
-    shown for reference only and not pooled with the others).
+    role: primary / variant / sensitivity (endpoint = unplanned ICU
+    transfer; q_required is reported) or separate (different endpoint or
+    construct; break-even shown for reference only and not pooled with the
+    others). "sensitivity" marks the UK event value, which is applied to the
+    same Japanese device and staff costs; it is an event-value sensitivity
+    analysis, not a UK costing.
     """
     p = BASE if p is None else p
+    icu_days, ward_days = p["icu_days"], p["ward_days"]
     jp_ward = get_param("COST_JP01")
     return {
         "Japan, fee schedule": {
-            "value": ICU_DAYS * get_param("COST_JP02") + WARD_DAYS * jp_ward,
+            "value": icu_days * get_param("COST_JP02") + ward_days * jp_ward,
             "role": "primary", "endpoint": "Unplanned ICU transfer",
             "construct": "Payment (national fee schedule)"},
         "UK, NHS cost collection": {
-            "value": (ICU_DAYS * get_param("COST_UK01")
-                      + WARD_DAYS * get_param("COST_UK02")) * p["fx_gbp"],
-            "role": "primary", "endpoint": "Unplanned ICU transfer",
+            "value": (icu_days * get_param("COST_UK01")
+                      + ward_days * get_param("COST_UK02")) * p["fx_gbp"],
+            "role": "sensitivity", "endpoint": "Unplanned ICU transfer",
             "construct": "Provider cost (2020/21 cost collection)"},
         "Japan, claims-based ICU charges": {
-            "value": ICU_DAYS * get_param("COST_JP05") + WARD_DAYS * jp_ward,
+            "value": icu_days * get_param("COST_JP05") + ward_days * jp_ward,
             "role": "variant", "endpoint": "Unplanned ICU transfer",
             "construct": "Payment (claims-based charges, ICU days)"},
         "Australia, deterioration episode": {
@@ -180,6 +188,15 @@ def event_values(p=None):
                         "or critical care)",
             "construct": "Hospital operating-margin effect"},
     }
+
+
+ROLE_SUFFIX = {"variant": " (variant)",
+               "sensitivity": " (event-value sensitivity)"}
+
+
+def ev_label(name, role):
+    """Display label of an event-value scenario for figures."""
+    return name + ROLE_SUFFIX.get(role, "")
 
 
 def breakeven_per_1000(inc, b):

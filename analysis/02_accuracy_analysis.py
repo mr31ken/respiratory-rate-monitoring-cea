@@ -2,7 +2,8 @@
 """
 02_accuracy_analysis.py
 -----------------------
-Produce Figure 2: Bland-Altman forest-style plot of all devices.
+Produce Figure 2: Bland-Altman bias and limits of agreement by reference
+standard (studies reporting both; groups are not compared).
 
 Outputs:
   ../figures/fig2_accuracy.pdf
@@ -34,7 +35,7 @@ acc_full = acc.merge(dev[["device_id", "device_name", "category"]], on="device_i
 # Figure 2: Bland-Altman forest-style plot
 # ══════════════════════════════════════════════════════════════════════
 
-fig, ax1 = plt.subplots(1, 1, figsize=(8, 7))
+fig, ax1 = plt.subplots(1, 1, figsize=(8, 6))
 
 # ─────────────────────────────────────────────────────────────────────
 # Panel A: Forest-style Bland-Altman plot
@@ -65,8 +66,36 @@ ba_data["category"] = ba_data["category"].fillna("Bedside monitor (impedance)")
 ba_data["label"] = (ba_data["device_name"].str.replace(r"\s*\(.*?\)", "", regex=True)
                     + "\n" + ba_data["first_author"] + " " + ba_data["year"].astype(str))
 
-# Sort by bias (most negative first)
-ba_data = ba_data.sort_values("bias_bpm", ascending=True).reset_index(drop=True)
+# R2: plot only studies reporting both bias and limits of agreement. Subbe
+# et al. (ACC07) reported limits inconsistent with the bias; it stays in
+# Table 2 but is not plotted. Rows are grouped by reference standard and LoA
+# level and are not sorted by accuracy; the groups are not to be compared.
+ba_data = ba_data.dropna(subset=["loa_lower_bpm", "loa_upper_bpm"]).copy()
+
+
+def reference_group(ref):
+    ref = str(ref).lower()
+    if "capnograph" in ref:
+        return "capnography"
+    if "inductance" in ref:
+        return "respiratory inductance plethysmography"
+    if "ecg" in ref:
+        return "ECG-derived RR"
+    raise ValueError(f"Unmapped reference standard: {ref}")
+
+
+ba_data["ref_group"] = ba_data["reference_standard"].map(reference_group)
+ba_data["loa_level"] = np.where(
+    ba_data["notes"].astype(str).str.contains("98.9% LoA"), "98.9%", "95%")
+BLOCKS = [("capnography", "95%"), ("capnography", "98.9%"),
+          ("respiratory inductance plethysmography", "95%"),
+          ("ECG-derived RR", "95%")]
+blocks = []
+for grp, lvl in BLOCKS:
+    sub = ba_data[(ba_data["ref_group"] == grp) & (ba_data["loa_level"] == lvl)]
+    if len(sub):
+        blocks.append((grp, lvl, sub.sort_values("year", kind="stable")))
+assert sum(len(b[2]) for b in blocks) == len(ba_data), "unassigned study"
 
 colors = {
     "Pulse oximetry derived": "#2196F3",
@@ -79,53 +108,44 @@ colors = {
     "Wearable chest belt": "#795548",
 }
 
-for i, (_, row) in enumerate(ba_data.iterrows()):
-    color = colors.get(row["category"], "#666666")
-    has_loa = pd.notna(row["loa_lower_bpm"]) and pd.notna(row["loa_upper_bpm"])
-
-    if has_loa:
-        # Full LoA bar
-        ax1.barh(i, row["loa_upper_bpm"] - row["loa_lower_bpm"],
+# Layout from the top: a header row for each block, then its studies.
+y = 0.0
+ticks, ticklabels = [], []
+prev_grp = None
+for grp, lvl, sub in blocks:
+    if prev_grp is not None:
+        y -= 0.5  # extra space between blocks
+        ax1.axhline(y + 0.25, color="black" if grp != prev_grp else "gray",
+                    linewidth=0.8 if grp != prev_grp else 0.5,
+                    linestyle="-" if grp != prev_grp else ":", alpha=0.6)
+    ax1.text(-14.8, y, f"Reference: {grp} ({lvl} LoA)", va="center",
+             ha="left", fontsize=8, fontweight="bold", zorder=6,
+             bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+    y -= 1.0
+    for _, row in sub.iterrows():
+        color = colors.get(row["category"], "#666666")
+        ax1.barh(y, row["loa_upper_bpm"] - row["loa_lower_bpm"],
                  left=row["loa_lower_bpm"], height=0.55,
                  color=color, alpha=0.25, edgecolor=color, linewidth=1.0)
-        # Bias point
-        ax1.plot(row["bias_bpm"], i, "o", color=color, markersize=9, zorder=5)
-        # Annotation; flag studies that report 98.9% rather than 95% LoA
-        loa_label = "98.9% LoA" if "98.9% LoA" in str(row["notes"]) else "LoA"
-        annotation = f'Bias {row["bias_bpm"]:.1f}, {loa_label} [{row["loa_lower_bpm"]:.1f}, {row["loa_upper_bpm"]:.1f}]'
-        text_x = max(row["loa_upper_bpm"] + 0.3, 3.5)
-    else:
-        # Bias only (diamond marker)
-        ax1.plot(row["bias_bpm"], i, "D", color=color, markersize=8, zorder=5,
-                 markeredgecolor="black", markeredgewidth=0.5)
-        annotation = f'Bias {row["bias_bpm"]:.1f} (LoA not plotted)'
-        text_x = row["bias_bpm"] + 0.5
+        ax1.plot(row["bias_bpm"], y, "o", color=color, markersize=9, zorder=5)
+        annotation = (f'Bias {row["bias_bpm"]:.1f}, {lvl} LoA '
+                      f'[{row["loa_lower_bpm"]:.1f}, {row["loa_upper_bpm"]:.1f}]')
+        ax1.text(row["loa_upper_bpm"] + 0.3, y, annotation,
+                 va="center", fontsize=7, color=color)
+        ticks.append(y)
+        ticklabels.append(row["label"])
+        y -= 1.0
+    prev_grp = grp
 
-    ax1.text(text_x, i, annotation, va="center", fontsize=7, color=color)
-
-ax1.set_yticks(range(len(ba_data)))
-ax1.set_yticklabels(ba_data["label"], fontsize=8)
+ax1.set_yticks(ticks)
+ax1.set_yticklabels(ticklabels, fontsize=8)
+ax1.set_ylim(y + 0.4, 0.6)
 ax1.axvline(0, color="black", linestyle="--", linewidth=0.8, alpha=0.5)
-ax1.axvline(-3, color="red", linestyle=":", linewidth=0.8, alpha=0.3)
-ax1.axvline(3, color="red", linestyle=":", linewidth=0.8, alpha=0.3)
-ax1.set_xlabel("Bias and limits of agreement (breaths/min); 95% LoA unless marked 98.9%",
-               fontsize=9)
+ax1.set_xlabel("Bias and limits of agreement (breaths/min)", fontsize=9)
 # Title removed per JCMC requirements (no chart titles inside figures)
 ax1.set_xlim(-15, 13)  # include the full reported LoA of every study
 ax1.spines["top"].set_visible(False)
 ax1.spines["right"].set_visible(False)
-
-# Legend for Panel A
-from matplotlib.lines import Line2D
-legend_a = [
-    Line2D([0], [0], marker="o", color="w", markerfacecolor="gray", markersize=8,
-           label="Bias (with LoA bars)"),
-    Line2D([0], [0], marker="D", color="w", markerfacecolor="gray", markersize=7,
-           markeredgecolor="black", markeredgewidth=0.5, label="Bias only (LoA not plotted)"),
-    Line2D([0], [0], color="red", linestyle=":", linewidth=1,
-           label="±3 breaths/min reference lines"),
-]
-ax1.legend(handles=legend_a, fontsize=7, loc="upper left")
 
 
 plt.tight_layout(rect=[0, 0, 1, 0.95])
@@ -133,7 +153,7 @@ fig.savefig(FIGURES / "fig2_accuracy.pdf", dpi=300, bbox_inches="tight")
 fig.savefig(FIGURES / "fig2_accuracy.png", dpi=300, bbox_inches="tight")
 plt.close()
 print(f"Figure 2 saved to {FIGURES}")
-print(f"  {len(ba_data)} studies with bias data")
+print(f"  {len(ba_data)} studies with bias and limits of agreement plotted")
 
 if __name__ == "__main__":
     print("\n=== 02_accuracy_analysis.py complete ===")

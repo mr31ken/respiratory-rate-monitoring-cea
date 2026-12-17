@@ -13,6 +13,7 @@ Outputs:
 
 import os, pathlib
 import pandas as pd
+import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -47,8 +48,17 @@ table2_cols = [
 table2 = accuracy[table2_cols].merge(
     devices[["device_id", "device_name"]], on="device_id", how="left"
 )
+# Metric group (R2): Bland-Altman studies (Table 2a) are listed apart from
+# percentage-within-threshold entries (Table 2b); the two are not comparable.
+has_bias = pd.to_numeric(table2["bias_bpm"], errors="coerce").notna()
+table2["metric_group"] = np.where(has_bias, "Bland-Altman bias and LoA",
+                                  "Percentage within a threshold")
+has_loa = (pd.to_numeric(table2["loa_lower_bpm"], errors="coerce").notna()
+           & pd.to_numeric(table2["loa_upper_bpm"], errors="coerce").notna())
+table2["shown_in_fig2"] = has_bias & has_loa
+table2 = table2.sort_values("metric_group", kind="stable")
 # Reorder
-front = ["study_id", "device_name"]
+front = ["study_id", "device_name", "metric_group", "shown_in_fig2"]
 table2 = table2[front + [c for c in table2.columns if c not in front]]
 table2.to_csv(TABLES / "table2_accuracy_summary.csv", index=False)
 print(f"Table 2 saved: {TABLES / 'table2_accuracy_summary.csv'}")
